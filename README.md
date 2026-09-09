@@ -242,15 +242,6 @@ chmod +x nextflow
 sudo mv nextflow /usr/local/bin
 ```
 
-#### 3. Obter o pipeline e testar
-Clone o repositório oficial e visualize o menu de ajuda para validar se todas as dependências básicas estão respondendo:
-```bash
-git clone https://github.com/glenjasper/AmpliconFlow.git
-
-# Help do pipeline
-nextflow run AmpliconFlow/main.nf --help
-```
-
 ### 1. Modo Docker (recomendado)
 🐳 Executa todo o pipeline isolado dentro de um container com todas as dependências bioinformáticas pré-instaladas de fábrica. Nenhuma ferramenta precisa ser instalada manualmente.
 
@@ -294,10 +285,26 @@ nextflow run AmpliconFlow/main.nf -profile singularity -params-file config.yml
 
 * **Requisitos:** Devido aos requisitos nativos e de performance do Nextflow moderno, o **Micromamba** é o gerenciador padrão obrigatório para este perfil.
 ```bash
-# Instalação do Micromamba
+# Instalação local do Micromamba
 curl -Ls https://micro.mamba.pm/install.sh | bash
-sudo cp $HOME/.local/bin/micromamba /usr/local/bin
-sudo chmod +x /usr/local/bin/micromamba
+
+# Limpar variáveis de ambiente que podem interferir no Micromamba
+unset CONDA_DEFAULT_ENV
+unset CONDA_ENVS_PATH
+unset CONDA_PKGS_DIRS
+unset CONDA_PREFIX
+unset CONDA_PROMPT_MODIFIER
+unset CONDA_PYTHON_EXE
+unset CONDA_SHLVL
+unset CONDA_EXE
+```
+
+#### Obter o código fonte
+```bash
+git clone https://github.com/glenjasper/AmpliconFlow.git
+
+# Help
+nextflow run AmpliconFlow/main.nf --help
 ```
 
 #### Execução:
@@ -306,10 +313,10 @@ nextflow run AmpliconFlow/main.nf -profile conda -params-file config.yml
 ```
 
 #### Notas Técnicas:
-- **Performance Nativa:** O uso do Micromamba garante que a resolução e o download das dependências bioinformáticas ocorram na velocidade máxima permitida pela rede.
-- **Independência de Docker:** Não requer a presença de Docker, Singularity/Apptainer ou privilégios de administrador (`root`) na máquina hospedeira.
-- **HPC Fallback:** É o modo ideal para submissão de tarefas e gerenciamento de filas em clusters institucionais (como Slurm ou PBS) que não possuem suporte a virtualização.
-- **Isolamento Total:** Os ambientes de cada ferramenta são construídos automaticamente na primeira corrida do pipeline e armazenados com segurança na pasta de cache do usuário.
+- **Performance Nativa:** O uso do Micromamba permite que a resolução e o download das dependências bioinformáticas ocorram de forma eficiente, sem a sobrecarga de containers.
+- **Independência de Docker:** Não requer Docker, Singularity/Apptainer ou privilégios de administrador (root) na máquina hospedeira.
+- **Compatibilidade com HPC:** É adequado para execução em clusters institucionais com sistemas de gerenciamento de filas, como Slurm ou PBS, especialmente em ambientes onde containers não estão disponíveis.
+- **Isolamento de Dependências:** Os ambientes de cada ferramenta são construídos automaticamente na primeira execução do pipeline e armazenados na pasta de cache do usuário, evitando conflitos entre as dependências das diferentes etapas.
 
 ### 4. Modo Local / Standard (manual)
 🧰 Execução nativa utilizando as ferramentas diretamente instaladas no sistema operacional da sua máquina física.
