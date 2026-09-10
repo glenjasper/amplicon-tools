@@ -1,6 +1,6 @@
 process DECHIMERA_DENOVO {
   tag { fasta.getName() }
-  cpus 1
+  cpus { params.threads }
   time '2h'
 
   conda "${projectDir}/envs/vsearch.yml"
@@ -11,7 +11,6 @@ process DECHIMERA_DENOVO {
     path fasta
     val approach
     val out_name
-    val threads
 
   output:
     tuple path("${out_name}.fa"), path('status.txt')
@@ -28,7 +27,7 @@ process DECHIMERA_DENOVO {
           --sizeout \
           --fasta_width 0 \
           --nonchimeras \${RAW_OUT} \
-          --threads ${threads}
+          --threads ${task.cpus}
 
   if [[ "${approach}" == "asv" ]]; then
     PREFIX="${approach.toUpperCase()}"

@@ -1,6 +1,6 @@
 process DENOISE {
   tag { fasta.getName() }
-  cpus 1
+  cpus { params.threads }
   time '2h'
 
   conda "${projectDir}/envs/vsearch.yml"
@@ -9,7 +9,6 @@ process DENOISE {
 
   input:
     path fasta
-    val threads
 
   output:
     tuple path('denoised.centroids.fa'), path('status.txt')
@@ -23,7 +22,7 @@ process DENOISE {
           --sizeout \
           --centroids denoised.centroids.fa \
           --minsize 8 \
-          --threads ${threads}
+          --threads ${task.cpus}
 
   if [[ ! -s denoised.centroids.fa ]]; then
     echo "EMPTY" > status.txt

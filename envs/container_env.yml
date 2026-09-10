@@ -1,0 +1,15 @@
+name: ampliconflow
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.10
+  - pandas=2.2.2
+  - biopython=1.85
+  - numpy=1.26.4
+  - tqdm=4.67.1
+  - vsearch=2.22.1
+  - cutadapt=4.6
+  - blast=2.15.0
+  - fastqc=0.12.1

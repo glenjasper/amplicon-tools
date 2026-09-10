@@ -1,6 +1,6 @@
 process SUBSAMPLE {
   tag { fastq.getName() }
-  cpus 1
+  cpus { params.threads }
   time '2h'
 
   conda "${projectDir}/envs/vsearch.yml"
@@ -10,7 +10,6 @@ process SUBSAMPLE {
   input:
     path fastq
     val subset_size
-    val threads
 
   output:
     path 'subset.fq'
@@ -22,6 +21,6 @@ process SUBSAMPLE {
   vsearch --fastx_subsample ${fastq} \
           --sample_size ${subset_size} \
           --fastqout subset.fq \
-          --threads ${threads}
+          --threads ${task.cpus}
   """
 }

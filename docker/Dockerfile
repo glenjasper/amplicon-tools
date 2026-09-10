@@ -22,6 +22,7 @@ ENV LC_ALL=C.UTF-8
 
 # System dependencies
 USER root
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     wget \
@@ -38,11 +39,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY envs/ /envs/
 
-RUN micromamba create -y -n ampliconflow -f /envs/python.yml && \
-    micromamba install -y -n ampliconflow -f /envs/vsearch.yml && \
-    micromamba install -y -n ampliconflow -f /envs/cutadapt.yml && \
-    micromamba install -y -n ampliconflow -f /envs/blast.yml && \
-    micromamba install -y -n ampliconflow -f /envs/fastqc.yml && \
+RUN micromamba create -y -n ampliconflow -f /envs/container_env.yml && \
     micromamba clean --all --yes
 
 # AmpliconFlow scripts
@@ -51,5 +48,7 @@ COPY scripts/ scripts/
 RUN chmod +x scripts/*.py
 
 ENV PATH="/opt/conda/envs/ampliconflow/bin:/opt/ampliconflow/scripts:${PATH}"
+
+USER $MAMBA_USER
 
 CMD ["bash"]

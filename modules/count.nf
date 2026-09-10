@@ -1,6 +1,6 @@
 process COUNT {
   tag { fasta_asv.getName() }
-  cpus 1
+  cpus { params.threads }
   time '2h'
 
   conda "${projectDir}/envs/vsearch.yml"
@@ -11,7 +11,6 @@ process COUNT {
     path fasta_asv
     path fasta_filtered
     val high_identity
-    val threads
 
   output:
     tuple path('asv.counts.txt'), path('status.txt')
@@ -24,7 +23,7 @@ process COUNT {
           --db ${fasta_asv} \
           --id ${high_identity} \
           --otutabout asv.counts.txt \
-          --threads ${threads}
+          --threads ${task.cpus}
 
   if [[ ! -s asv.counts.txt ]]; then
     echo "EMPTY" > status.txt

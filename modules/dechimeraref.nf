@@ -1,6 +1,6 @@
 process DECHIMERA_REF {
   tag { fasta.getName() }
-  cpus 1
+  cpus { params.threads }
   time '2h'
 
   conda "${projectDir}/envs/vsearch.yml"
@@ -10,7 +10,6 @@ process DECHIMERA_REF {
   input:
     path fasta
     path fasta_db
-    val threads
 
   output:
     tuple path('ref.nonchimeras.fa'), path('status.txt')
@@ -25,7 +24,7 @@ process DECHIMERA_REF {
           --sizeout \
           --fasta_width 0 \
           --nonchimeras ref.nonchimeras.fa \
-          --threads ${threads}
+          --threads ${task.cpus}
 
   if [[ ! -s ref.nonchimeras.fa ]]; then
     echo "EMPTY" > status.txt

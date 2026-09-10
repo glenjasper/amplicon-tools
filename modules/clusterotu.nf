@@ -1,6 +1,6 @@
 process CLUSTER_OTU {
   tag { "cluster OTUs ${(cluster_identity * 100).toInteger()}%" }
-  cpus 1
+  cpus { params.threads }
   time '2h'
 
   conda "${projectDir}/envs/vsearch.yml"
@@ -10,7 +10,6 @@ process CLUSTER_OTU {
   input:
     path fasta_nonchim
     val cluster_identity
-    val threads
 
   output:
     tuple path('otu.fa'),
@@ -34,7 +33,7 @@ process CLUSTER_OTU {
           --centroids otu.fa \
           --otutabout otutab.txt \
           --biomout otutab.biom \
-          --threads ${threads}
+          --threads ${task.cpus}
 
   if [[ ! -s otu.fa ]]; then
     echo "EMPTY" > status.txt

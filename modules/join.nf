@@ -3,10 +3,12 @@ process JOIN {
   cpus 1
   time '2h'
 
+  conda "${projectDir}/envs/python.yml" 
+
   publishDir "${params.output_path}/joined", mode: 'copy', overwrite: true
 
   input:
-    path merged_files
+    path manifest
 
   output:
     tuple path('joined.fq'), path('joined.stats.txt')
@@ -15,15 +17,12 @@ process JOIN {
   """
   set -euo pipefail
 
-  cat ${merged_files.join(' ')} > joined.fq
+  date >> joined.stats.txt
 
-  if [ -s joined.fq ]; then
-      nlines=\$(wc -l < joined.fq)
-      nseq=\$((nlines / 4))
-  else
-      nseq=0
-  fi
+  > joined.fq
+  cat ${manifest} | xargs -I '{}' cat '{}' >> joined.fq
 
-  echo "Number_of_sequences=\$nseq" > joined.stats.txt
+  echo "Number_of_sequences=\$((\$(wc -l < joined.fq) / 4))" >> joined.stats.txt
+  date >> joined.stats.txt
   """
 }

@@ -1,6 +1,6 @@
 process PRECLUSTER {
   tag { fasta.getName() }
-  cpus 1
+  cpus { params.threads }
   time '2h'
 
   conda "${projectDir}/envs/vsearch.yml"
@@ -10,7 +10,6 @@ process PRECLUSTER {
   input:
     path fasta
     val cluster_identity
-    val threads
 
   output:
     tuple path('preclustered.fa'), path('preclustered.uc'), path('status.txt')
@@ -27,7 +26,7 @@ process PRECLUSTER {
           --fasta_width 0 \
           --uc preclustered.uc \
           --centroids preclustered.fa \
-          --threads ${threads}
+          --threads ${task.cpus}
 
   if [[ ! -s preclustered.fa ]]; then
     echo "EMPTY" > status.txt

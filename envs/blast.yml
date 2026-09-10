@@ -2,5 +2,6 @@ name: ampliconflow-blast
 channels:
   - conda-forge
   - bioconda
+  - nodefaults
 dependencies:
   - blast=2.15.0

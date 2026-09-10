@@ -1,6 +1,6 @@
 process FILTER {
   tag { fastq.getName() }
-  cpus 1
+  cpus { params.threads }
   time '2h'
 
   conda "${projectDir}/envs/vsearch.yml"
@@ -12,7 +12,6 @@ process FILTER {
     val maxee
     val minlen
     val maxlen
-    val threads
 
   output:
     tuple path('filtered.fq'), path('filtered.fa')
@@ -34,6 +33,6 @@ process FILTER {
           --fastaout filtered.fa \
           --fasta_width 0 \
           --fastq_qmax 45 \
-          --threads ${threads} \$MAXLEN_OPT
+          --threads ${task.cpus} \$MAXLEN_OPT
   """
 }

@@ -76,7 +76,7 @@ def parse_unite_others(header):
     return id_part, lineage
 
 def load_taxmap(taxmap_file):
-    df = pd.read_csv(taxmap_file, sep = '\t', compression = 'infer', dtype = str, usecols = ['primaryAccession', 'path', 'organism_name', 'taxid'])
+    df = pd.read_csv(taxmap_file, sep = '\t', compression = 'infer', dtype = str, keep_default_na = False, usecols = ['primaryAccession', 'path', 'organism_name', 'taxid'])
 
     taxmap = {}
     for row in df.itertuples(index = False):

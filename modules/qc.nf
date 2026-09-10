@@ -1,6 +1,7 @@
 process FASTQC {
   tag { fastq.getName() }
-  cpus Math.min(params.threads as int, 4)
+  cpus { Math.min(params.threads as int, 4) }
+  time '2h'
 
   conda "${projectDir}/envs/fastqc.yml"
 

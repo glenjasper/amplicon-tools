@@ -1,6 +1,6 @@
 process MERGE {
   tag { "samples" }
-  cpus 1
+  cpus { params.threads }
   time '2h'
 
   conda "${projectDir}/envs/vsearch.yml"
@@ -10,7 +10,6 @@ process MERGE {
   input:
     tuple val(sample), path(r1), path(r2)
     val min_ovlen
-    val threads
 
   output:
     path "${sample}.merged.fq"
@@ -27,7 +26,7 @@ process MERGE {
   echo "  R1=\$R1"
   echo "  R2=\$R2"
   echo "  min_ovlen=${min_ovlen}"
-  echo "  threads=${threads}"
+  echo "  threads=${task.cpus}"
 
   if [ -z "\$R2" ] || [ ! -s "\$R2" ]; then
     echo "WARNING: Mate R2 for sample ${sample} not found or empty. Skipping merge for this sample." >&2
@@ -37,7 +36,7 @@ process MERGE {
   vsearch --fastq_mergepairs "\$R1" \
           --reverse "\$R2" \
           --fastq_minovlen ${min_ovlen} \
-          --threads ${threads} \
+          --threads ${task.cpus} \
           --fastqout "\$OUT" \
           --relabel ${sample}. \
           --fastq_eeout

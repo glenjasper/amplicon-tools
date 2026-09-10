@@ -1,6 +1,6 @@
 process CHECK_PRIMERS {
   tag { fastq.getName() }
-  cpus 1
+  cpus { params.threads }
   time '2h'
 
   conda "${projectDir}/envs/trimmer.yml"
@@ -10,7 +10,6 @@ process CHECK_PRIMERS {
   input:
     path fastq
     path primers
-    val threads
 
   output:
     path 'primers.stats.txt'
@@ -40,7 +39,7 @@ process CHECK_PRIMERS {
       echo "[INFO] Testing primer \$pid: \$pseq"
 
       # (+) Forward
-      cutadapt -j ${threads} \
+      cutadapt -j ${task.cpus} \
                -b "\$pseq" \
                -o /dev/null "${fastq}" \
                > "\${pid}.fwd.log" 2>&1
@@ -59,7 +58,7 @@ process CHECK_PRIMERS {
       rc=\$(python3 "${params.scripts_path}/reverse_complement.py" "\$pseq")
       pseq_rc=\$(echo "\$rc" | awk '{print \$2}')
 
-      cutadapt -j ${threads} \
+      cutadapt -j ${task.cpus} \
                -b "\$pseq_rc" \
                -o /dev/null "${fastq}" \
                > "\${pid}.rev.log" 2>&1

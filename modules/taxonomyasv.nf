@@ -1,6 +1,6 @@
 process TAXONOMY_ASV {
   tag { fasta_asv.getName() }
-  cpus 1
+  cpus { params.threads }
   time '2h'
 
   conda "${projectDir}/envs/vsearch.yml"
@@ -11,7 +11,6 @@ process TAXONOMY_ASV {
     path fasta_asv
     path fasta_db
     val cutoff
-    val threads
 
   output:
     tuple path('asv.taxonomy.txt'), path('status.txt')
@@ -25,7 +24,7 @@ process TAXONOMY_ASV {
           --strand both \
           --sintax_cutoff ${cutoff} \
           --tabbedout asv.taxonomy.txt \
-          --threads ${threads}
+          --threads ${task.cpus}
 
   if [[ ! -s asv.taxonomy.txt ]]; then
     echo "EMPTY" > status.txt

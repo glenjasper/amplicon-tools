@@ -14,7 +14,7 @@ process ABUNDANCE {
     val approach
 
   output:
-    path 'abundances.csv'
+    path 'abundances.tsv'
 
   script:
   """
@@ -25,6 +25,6 @@ process ABUNDANCE {
           -f ${database_type} \
           -c ${file_taxonomy} \
           -b ${file_counts} \
-          -o abundances.csv
+          -o abundances.tsv
   """
 }
